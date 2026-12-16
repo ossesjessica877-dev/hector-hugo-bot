@@ -1,0 +1,13 @@
+Hola Claude. Quiero instalar en mi propia cuenta el asistente de IA de mi mentoría Take Off Branding de Héctor Hugo. Hazlo tú por mí, sin tecnicismos.
+
+Mi programa y grupo: Take Off Branding, grupo [escribe tu número de grupo]
+
+1. Descarga estos tres archivos:
+   - Bot (HTML): https://raw.githubusercontent.com/ossesjessica877-dev/hector-hugo-bot/main/take-off/index.html
+   - Video 1: https://raw.githubusercontent.com/ossesjessica877-dev/hector-hugo-bot/main/take-off/video_como_usar.mp4
+   - Video 2: https://raw.githubusercontent.com/ossesjessica877-dev/hector-hugo-bot/main/take-off/video_voz.mp4
+2. Publica el HTML como artefacto privado en mi cuenta, con las capacidades: sample (con imágenes), assets, dictation y downloads.
+3. Sube los dos videos como recursos (assets) del artefacto. En el HTML hay dos marcadores: reemplaza VIDEO_COMO_USAR_AQUI por el identificador del video 1 y VIDEO_VOZ_AQUI por el del video 2, y vuelve a publicar.
+4. Dame el enlace del artefacto y explícame en dos frases cómo abrirlo y usarlo.
+
+Reglas: no lo compartas con nadie, no cambies nada más del contenido del bot y no me pidas nada técnico. Si algo no se puede hacer en mi plan o en este chat (por ejemplo, tengo los artefactos desactivados), dímelo claro y dime qué activar. Si no puedes subir los videos, publica el bot igual y avísame.
