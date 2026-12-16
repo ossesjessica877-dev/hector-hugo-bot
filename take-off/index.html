@@ -217,7 +217,7 @@ textarea::placeholder{color:var(--muted)}
   <div class="composer">
     <div class="box">
       <textarea id="input" rows="1" placeholder="Escribe tu mensaje…" aria-label="Mensaje"></textarea>
-      <input type="file" id="file" accept=".txt,.md,.docx,.pdf,image/*" hidden>
+      <input type="file" id="file" accept=".txt,.md,.docx,.pdf,image/*" multiple hidden>
       <button class="icon mic" id="attach" type="button" aria-label="Adjuntar un archivo o una imagen" title="Adjuntar archivo o imagen (Word, PDF, texto, captura)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></svg>
       </button>
@@ -440,7 +440,7 @@ textarea::placeholder{color:var(--muted)}
     var ph=typing(); toEnd();
     setBusy(true); controller=new AbortController();
     try{
-      var allB=[]; state.messages.slice(-12).forEach(function(m){ if(m._blobs) allB=allB.concat(m._blobs); }); allB=allB.slice(-6);
+      var allB=[]; state.messages.slice(-12).forEach(function(m){ if(m._blobs) allB=allB.concat(m._blobs); }); allB=allB.slice(-8);
       var opts={
         signal: controller.signal, cache:false, modelTier:'default',
         onText: function(o){ if(o && typeof o.text==='string' && o.text && o.text!=='Thinking...'){ renderMd(ph.bubble, o.text); toEnd(); } }
@@ -495,13 +495,13 @@ textarea::placeholder{color:var(--muted)}
   }
   async function addImgs(files){
     var arr=Array.prototype.filter.call(files||[],function(f){ return /^image\//.test(f.type); });
-    for(var i=0;i<arr.length && pending.length<4;i++){ var b=await shrink(arr[i]); pending.push({blob:b,url:URL.createObjectURL(b)}); }
+    for(var i=0;i<arr.length && pending.length<6;i++){ var b=await shrink(arr[i]); pending.push({blob:b,url:URL.createObjectURL(b)}); }
     renderThumbs();
   }
   input.addEventListener('paste',function(e){ var fs=[]; var it=(e.clipboardData&&e.clipboardData.items)||[]; for(var i=0;i<it.length;i++){ if(it[i].kind==='file' && /^image\//.test(it[i].type)){ var f=it[i].getAsFile(); if(f) fs.push(f); } } if(fs.length){ e.preventDefault(); addImgs(fs); } });
 
   /* ---------- archivos ---------- */
-  var MAXC=12000;
+  var MAXC=40000, MAXT=90000;
   function loadScript(u){ return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=u; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
   async function readFile(f){
     var n=f.name.toLowerCase();
@@ -522,18 +522,30 @@ textarea::placeholder{color:var(--muted)}
   }
   $('attach').addEventListener('click', function(){ $('file').click(); });
   $('file').addEventListener('change', async function(){
-    var f=this.files && this.files[0]; this.value=''; if(!f) return;
-    if(/^image\//.test(f.type)){ await addImgs([f]); input.focus(); return; }
-    try{
-      var txt=(await readFile(f)).trim();
-      if(!txt) throw new Error('vacio');
-      var cut = txt.length>MAXC;
-      if(cut) txt=txt.slice(0,MAXC);
-      input.value=(input.value?input.value+'\n\n':'')+'[Archivo adjunto: '+f.name+']\n'+txt;
-      grow(); input.focus();
-      note(cut?'Adjunté solo el inicio de tu archivo (es muy largo). Revisa el texto y envíalo.':'Archivo listo: revisa el texto en la caja y envíalo.', cut);
-    }catch(e){
-      note('No pude leer ese archivo. Prueba con Word (.docx), PDF con texto, o pega el texto directamente.', true);
+    var fs=Array.prototype.slice.call(this.files||[]); this.value=''; if(!fs.length) return;
+    var imgs=fs.filter(function(f){ return /^image\//.test(f.type); }), docs=fs.filter(function(f){ return !/^image\//.test(f.type); });
+    if(imgs.length){ await addImgs(imgs); }
+    var okN=0, cutN=0, badN=0, noRoom=0, room=MAXT-(input.value||'').length, add='';
+    for(var i=0;i<docs.length;i++){
+      var f=docs[i];
+      try{
+        var txt=(await readFile(f)).trim(); if(!txt) throw new Error('vacio');
+        var lim=Math.min(MAXC, room-200);
+        if(lim<=500){ noRoom++; continue; }
+        if(txt.length>lim){ txt=txt.slice(0,lim); cutN++; }
+        var piece='[Archivo adjunto: '+f.name+']\n'+txt;
+        add+=(add?'\n\n':'')+piece; room-=piece.length+2; okN++;
+      }catch(e){ badN++; }
+    }
+    if(add){ input.value=(input.value?input.value+'\n\n':'')+add; grow(); }
+    input.focus();
+    if(docs.length){
+      var m=[];
+      if(okN) m.push(okN===1?'Archivo listo':okN+' archivos listos');
+      if(cutN) m.push('de '+(cutN===1?'uno':cutN)+' adjunté solo el inicio porque es muy largo');
+      if(noRoom) m.push(noRoom+' no cupo'+(noRoom===1?'':'ron')+' en este mensaje: envíalo y adjunta el resto en el siguiente');
+      if(badN) m.push(badN+' no se pudo leer (prueba con Word, PDF con texto o pega el texto)');
+      note((okN?m.join('; ')+'. Revisa el texto en la caja y envíalo.':m.join('; ')+'.'), !!(cutN||noRoom||badN));
     }
   });
 
