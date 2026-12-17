@@ -1,0 +1,24 @@
+name: Publicar pizarra de versión
+on:
+  push:
+    branches: [main]
+    paths: ['version.json']
+  workflow_dispatch:
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: 'https://registry.npmjs.org'
+      - name: Armar el paquete
+        run: node .github/scripts/armar-pizarra.js
+      - name: Publicar en npm
+        working-directory: pizarra
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Refrescar la copia en jsDelivr
+        run: curl -fsS "https://purge.jsdelivr.net/npm/@hhbot-equipo17/version@latest/v.js" || true
