@@ -608,19 +608,38 @@ textarea::placeholder{color:var(--muted)}
   async function readFile(f){
     var n=f.name.toLowerCase();
     if(/\.(txt|md)$/.test(n)) return await f.text();
-    if(/\.docx$/.test(n)){
-      if(!window.mammoth) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
-      var r=await window.mammoth.extractRawText({arrayBuffer: await f.arrayBuffer()}); return r.value;
-    }
+    if(/\.docx$/.test(n)) return await readDocx(await f.arrayBuffer());
     if(/\.pdf$/.test(n)){
       if(!window.pdfjsLib) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
-      var w=await (await fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')).text();
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:'text/javascript'}));
-      var pdf=await window.pdfjsLib.getDocument({data: await f.arrayBuffer()}).promise, out=[];
+      try{ await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'); }catch(e){}
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      var pdf=await window.pdfjsLib.getDocument({data: await f.arrayBuffer(), useWorkerFetch:false, isEvalSupported:false}).promise, out=[];
       for(var i=1;i<=Math.min(pdf.numPages,30);i++){ var pg=await pdf.getPage(i), tc=await pg.getTextContent(); out.push(tc.items.map(function(x){return x.str;}).join(' ')); }
       return out.join('\n\n');
     }
     throw new Error('tipo');
+  }
+  async function readDocx(buf){
+    var u8=new Uint8Array(buf), dv=new DataView(buf), e=-1;
+    for(var i=u8.length-22;i>=Math.max(0,u8.length-70000);i--){ if(dv.getUint32(i,true)===0x06054b50){ e=i; break; } }
+    if(e<0) throw new Error('zip');
+    var cnt=dv.getUint16(e+10,true), p=dv.getUint32(e+16,true), dec=new TextDecoder(), hit=null;
+    for(var k=0;k<cnt;k++){
+      if(dv.getUint32(p,true)!==0x02014b50) break;
+      var meth=dv.getUint16(p+10,true), csz=dv.getUint32(p+20,true), nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), lo=dv.getUint32(p+42,true);
+      var name=dec.decode(u8.subarray(p+46,p+46+nl));
+      if(name==='word/document.xml'){ hit={meth:meth,csz:csz,lo:lo}; break; }
+      p+=46+nl+xl+cl;
+    }
+    if(!hit) throw new Error('nodoc');
+    var ln=dv.getUint16(hit.lo+26,true), lx=dv.getUint16(hit.lo+28,true), st=hit.lo+30+ln+lx, raw=u8.subarray(st,st+hit.csz), xml;
+    if(hit.meth===0) xml=dec.decode(raw);
+    else if(hit.meth===8){
+      var ds=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      xml=dec.decode(await new Response(ds).arrayBuffer());
+    } else throw new Error('meth');
+    xml=xml.replace(/<w:tab\/>/g,'\t').replace(/<w:br[^>]*\/>/g,'\n').replace(/<\/w:p>/g,'\n').replace(/<\/w:tc>/g,'\t').replace(/<[^>]+>/g,'');
+    return xml.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&').replace(/\n{3,}/g,'\n\n');
   }
   $('attach').addEventListener('click', function(){ $('file').click(); });
   $('file').addEventListener('change', async function(){
