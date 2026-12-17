@@ -1,8 +1,11 @@
 Hola Claude. Quiero instalar en mi propia cuenta el asistente de IA de mi mentoría Growth Branding de Héctor Hugo. Hazlo tú por mí, sin tecnicismos.
 
-1. Descarga este repositorio público de GitHub: https://github.com/ossesjessica877-dev/hector-hugo-bot (por ejemplo, con git clone). Dentro está la carpeta "growth" con tres archivos: index.html (el bot), video_como_usar.mp4 y video_voz.mp4. Si no puedes clonarlo, baja esos tres archivos uno por uno desde: https://raw.githubusercontent.com/ossesjessica877-dev/hector-hugo-bot/main/growth/index.html , https://raw.githubusercontent.com/ossesjessica877-dev/hector-hugo-bot/main/growth/video_como_usar.mp4 y https://raw.githubusercontent.com/ossesjessica877-dev/hector-hugo-bot/main/growth/video_voz.mp4
-2. Publica growth/index.html como artefacto privado en mi cuenta, con las capacidades: sample (con imágenes), assets, dictation y downloads.
-3. Sube los dos videos como recursos (assets) del artefacto. En el HTML hay dos marcadores: reemplaza VIDEO_COMO_USAR_AQUI por el identificador del video_como_usar.mp4 y VIDEO_VOZ_AQUI por el de video_voz.mp4, y vuelve a publicar. Si no puedes subir los videos, publica el bot igual y avísame.
+1. Descarga estos tres archivos:
+   - Bot (HTML): https://raw.githubusercontent.com/ossesjessica877-dev/hector-hugo-bot/main/growth/index.html
+   - Video 1: https://raw.githubusercontent.com/ossesjessica877-dev/hector-hugo-bot/main/growth/video_como_usar.mp4
+   - Video 2: https://raw.githubusercontent.com/ossesjessica877-dev/hector-hugo-bot/main/growth/video_voz.mp4
+2. Publica el HTML como artefacto privado en mi cuenta, con las capacidades: sample (con imágenes), assets, dictation y downloads.
+3. Sube los dos videos como recursos (assets) del artefacto. En el HTML hay dos marcadores: reemplaza VIDEO_COMO_USAR_AQUI por el identificador del video 1 y VIDEO_VOZ_AQUI por el del video 2, y vuelve a publicar.
 4. Dame el enlace del artefacto y explícame en dos frases cómo abrirlo y usarlo.
 
-Reglas: no lo compartas con nadie, no cambies nada del contenido del bot (no lo reescribas) y no me pidas nada técnico. Si algo no se puede hacer en mi plan o en este chat (por ejemplo, tengo los artefactos desactivados o no puedes descargar archivos de internet), dímelo claro y en una frase dime qué activar en mi configuración.
+Reglas: no lo compartas con nadie, no cambies nada más del contenido del bot y no me pidas nada técnico. Si algo no se puede hacer en mi plan o en este chat (por ejemplo, tengo los artefactos desactivados o no puedes descargar archivos de internet), dímelo claro y dime qué activar. Si no puedes subir los videos, publica el bot igual y avísame.
