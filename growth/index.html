@@ -207,10 +207,19 @@ textarea::placeholder{color:var(--muted)}
     <h2 style="margin:0 0 6px;font-family:var(--font-display);font-size:22px">Actualizar mi bot</h2>
     <p>De vez en cuando mejoramos el bot (por ejemplo, ahora puedes guardar tus fuentes). Si <b>tú misma lo instalaste</b> en tu cuenta de Claude, tu copia no se actualiza sola. Se actualiza así, en 3 pasos:</p>
     <p><b>1.</b> Toca <b>Copiar prompt</b>.<br><b>2.</b> Abre un chat nuevo en <b>claude.ai</b> y pégalo.<br><b>3.</b> Espera a que Claude te dé el enlace: debe ser <b>el mismo de siempre</b>. Si te da uno distinto, no borres nada y avísanos.</p>
+    <p class="mini" id="updver" style="margin:0 0 6px"></p>
     <textarea id="updtxt" rows="7" readonly></textarea>
     <button class="cta" id="updcopy" type="button" style="margin-top:10px">Copiar prompt</button>
     <button class="secondary" id="updclose" type="button">Cerrar</button>
     <p class="mini">Si tu bot te llegó por <b>invitación</b> de la mentoría, no necesitas hacer nada: se actualiza solo al recargar la página. Tus chats guardados se conservan normalmente; si algo no aparece, vuelve a subir tus fuentes.</p>
+  </div></div>
+</div>
+<div class="splash" id="newp" role="dialog" aria-modal="true" hidden>
+  <div class="splash-card"><div class="splash-body pnl" style="padding-top:20px">
+    <h2 id="newt" style="margin:0 0 6px;font-family:var(--font-display);font-size:22px"></h2>
+    <div id="newb"></div>
+    <button class="cta" id="newok" type="button" style="margin-top:12px">Entendido</button>
+    <button class="secondary" id="newupd" type="button" hidden>Ver cómo actualizar</button>
   </div></div>
 </div>
 <div class="app">
@@ -568,6 +577,44 @@ textarea::placeholder{color:var(--muted)}
   });
   $('updbtn').addEventListener('click',function(){ $('updtxt').value=UPD_PROMPT; $('updp').hidden=false; });
   $('updclose').addEventListener('click',function(){ $('updp').hidden=true; });
+  /* ---------- versión, novedades y recordatorio ---------- */
+  var APP_VER='2026-12-17', APP_DATE='17 de diciembre de 2026', REM_DAYS=14;
+  var NEWS=['<b>📚 Mis fuentes:</b> sube una sola vez tu «Sobre mí» y tus documentos (Word, PDF o texto) y el bot te conocerá en todos tus chats.','<b>🔄 Actualizar:</b> desde ahí actualizas tu bot cuando haya mejoras.','<b>📎 Archivos:</b> ya puedes adjuntar varios archivos Word, PDF o de texto a la vez en el chat.'];
+  var VERK=STORE+'-ver', verSt=null;
+  try{ verSt=JSON.parse(localStorage.getItem(VERK)||'null'); }catch(e){}
+  function saveVer(){ try{ localStorage.setItem(VERK,JSON.stringify(verSt)); }catch(e){} }
+  var updOpen0=$('updbtn');
+  $('updbtn').addEventListener('click',function(){ $('updver').textContent='Tu bot es de la versión del '+APP_DATE+'.'; });
+  function showNew(mode){
+    var b=$('newb'); b.textContent='';
+    if(mode==='news'){
+      $('newt').textContent='¡Tu bot se actualizó! 🎉';
+      var p=document.createElement('p'); p.textContent='Versión del '+APP_DATE+'. Esto es lo nuevo:'; b.appendChild(p);
+      NEWS.forEach(function(t){ var q=document.createElement('p'); q.innerHTML=t; b.appendChild(q); });
+      $('newupd').hidden=true;
+    } else {
+      $('newt').textContent='¿Tu bot está al día? 🔄';
+      var p2=document.createElement('p'); p2.innerHTML='Tu bot es de la versión del <b>'+APP_DATE+'</b>. Si en la comunidad o por correo te avisamos de una actualización, <b>actualízalo</b>: si no, te quedas sin las mejoras nuevas.'; b.appendChild(p2);
+      var p3=document.createElement('p'); p3.className='mini'; p3.textContent='Si tu bot te llegó por invitación de la mentoría, no necesitas hacer nada: se actualiza solo.'; b.appendChild(p3);
+      $('newupd').hidden=false;
+    }
+    $('newp').hidden=false;
+  }
+  $('newok').addEventListener('click',function(){ $('newp').hidden=true; });
+  $('newupd').addEventListener('click',function(){ $('newp').hidden=true; $('updbtn').click(); });
+  var verChecked=false;
+  function checkVer(){
+    if(verChecked) return; verChecked=true;
+    var now=Date.now(), had=false; try{ had=localStorage.getItem(STORE)!==null; }catch(e){}
+    if(!verSt){
+      verSt={v:APP_VER,rem:now}; saveVer();
+      if(had) showNew('news');
+      return;
+    }
+    if(verSt.v!==APP_VER){ verSt.v=APP_VER; verSt.rem=now; saveVer(); showNew('news'); return; }
+    if(now-(verSt.rem||0)>REM_DAYS*86400000){ verSt.rem=now; saveVer(); showNew('rem'); }
+  }
+
   $('updcopy').addEventListener('click',async function(){
     var b=this;
     try{ await navigator.clipboard.writeText(UPD_PROMPT); b.textContent='¡Copiado! Pégalo en un chat nuevo de claude.ai'; }
@@ -704,7 +751,7 @@ textarea::placeholder{color:var(--muted)}
   }).catch(function(){});
 
   var SK='hhbot-gb-splash-v1';
-  function closeSplash(){ $('splash').hidden=true; try{ localStorage.setItem(SK,'1'); }catch(e){} input.focus(); }
+  function closeSplash(){ $('splash').hidden=true; try{ localStorage.setItem(SK,'1'); }catch(e){} input.focus(); try{ setTimeout(checkVer,350); }catch(e){} }
   $('go').addEventListener('click', closeSplash);
   $('newchip').addEventListener('click', function(){ $('splash').hidden=false; $('go').focus(); });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !$('splash').hidden) closeSplash(); });
