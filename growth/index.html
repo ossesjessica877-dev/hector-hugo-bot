@@ -593,8 +593,8 @@ textarea::placeholder{color:var(--muted)}
       NEWS.forEach(function(t){ var q=document.createElement('p'); q.innerHTML=t; b.appendChild(q); });
       $('newupd').hidden=true;
     } else {
-      $('newt').textContent='¿Tu bot está al día? 🔄';
-      var p2=document.createElement('p'); p2.innerHTML='Tu bot es de la versión del <b>'+APP_DATE+'</b>. Si en la comunidad o por correo te avisamos de una actualización, <b>actualízalo</b>: si no, te quedas sin las mejoras nuevas.'; b.appendChild(p2);
+      $('newt').textContent='Es hora de actualizar tu bot 🔄';
+      var p2=document.createElement('p'); p2.innerHTML='Pasaron unas semanas. Tu bot es de la versión del <b>'+APP_DATE+'</b>. <b>Actualízalo</b> para tener siempre las últimas mejoras: toma 1 minuto. Si no había nada nuevo, no pasa nada.'; b.appendChild(p2);
       var p3=document.createElement('p'); p3.className='mini'; p3.textContent='Si tu bot te llegó por invitación de la mentoría, no necesitas hacer nada: se actualiza solo.'; b.appendChild(p3);
       $('newupd').hidden=false;
     }
