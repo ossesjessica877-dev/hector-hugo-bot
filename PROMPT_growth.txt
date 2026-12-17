@@ -1,6 +1,5 @@
 Hola Claude. Quiero instalar en mi propia cuenta el asistente de IA de mi mentoría Growth Branding de Héctor Hugo. Hazlo tú por mí, sin tecnicismos.
 
-Mi programa y grupo: Growth Branding, grupo [escribe tu número de grupo]
 
 1. Descarga estos tres archivos:
    - Bot (HTML): https://raw.githubusercontent.com/ossesjessica877-dev/hector-hugo-bot/main/growth/index.html
