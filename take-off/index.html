@@ -142,7 +142,19 @@ textarea::placeholder{color:var(--muted)}
 .thumb button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#a33;color:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0}
 .bimgs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.bimgs img{height:90px;border-radius:10px;display:block}
 </style>
-<style>#mic{display:none!important}</style></head>
+<style>#mic{display:none!important}</style><style>
+.toolrow{display:flex;gap:8px;justify-content:center;padding:8px 12px 0;flex-wrap:wrap}.tpill{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.tpill:hover{border-color:var(--teal)}
+.srcdoc{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px}
+.srcdoc b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.srcdoc small{color:var(--muted)}
+.srcdoc button{border:0;background:none;color:#b33;font-weight:700;cursor:pointer;font-size:13px}
+#srcabout,#updtxt{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink);resize:vertical}
+.pnl p{font-size:14.5px;line-height:1.55;margin:8px 0}
+.pnl label{display:block;font-weight:700;font-size:14px;margin-top:12px}
+.pnl .mini{font-size:12.5px;color:var(--muted)}
+.pnl ol{padding-left:20px;font-size:14.5px;line-height:1.55;margin:8px 0}
+</style>
+</head>
 <body>
 <div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="sp-t" hidden>
   <div class="splash-card">
@@ -158,7 +170,7 @@ textarea::placeholder{color:var(--muted)}
         <li><span class="i">1</span><div><b>Elige tu semana</b>Del S01 al S12, para que te responda según donde vas.</div></li>
         <li><span class="i">2</span><div><b>Pega tu trabajo o sube un archivo</b>Tu visión, propuesta de valor, oferta o bio, en Word, PDF, texto o captura de pantalla.</div></li>
         <li><span class="i">3</span><div><b>Recibe una revisión clara</b>Primero lo que vas bien, luego el error y después ejemplos para mejorarlo.</div></li>
-        <li><span class="i">4</span><div><b>Entre más contexto, mejor te responde</b>Cuéntale de tu negocio y súbele tu visión de marca, ventaja única, tu foto o capturas de tu perfil de Instagram.</div></li>
+        <li><span class="i">4</span><div><b>Entre más contexto, mejor te responde</b>Cuéntale de tu negocio y súbele tu visión de marca, ventaja única, tu foto o capturas de tu perfil de Instagram. Lo que quieras que recuerde siempre, guárdalo en «Mis fuentes».</div></li>
       </ul>
       <button class="cta" id="go" type="button">Empezar</button>
     </div>
@@ -174,6 +186,33 @@ textarea::placeholder{color:var(--muted)}
     </div>
   </div>
 </div>
+<div class="splash" id="srcp" role="dialog" aria-modal="true" hidden>
+  <div class="splash-card"><div class="splash-body pnl" style="padding-top:20px">
+    <h2 style="margin:0 0 6px;font-family:var(--font-display);font-size:22px">Mis fuentes</h2>
+    <p>Sube aquí <b>una sola vez</b> lo que quieres que el bot siempre tenga presente: tu libro de trabajo, tu bio, tu oferta, tu ventaja única… Lo usará en <b>todos tus chats</b>, sin que tengas que volver a subirlo.</p>
+    <label for="srcabout">Sobre mí</label>
+    <textarea id="srcabout" rows="4" maxlength="3000" placeholder="Ej.: Soy nutrióloga, ayudo a mujeres de 35 a 50 años a… Mi servicio principal es…"></textarea>
+    <label>Mis documentos</label>
+    <div id="srclist"></div>
+    <input type="file" id="srcfile" accept=".pdf,.docx,.txt,.md" multiple hidden>
+    <button class="secondary" id="srcadd" type="button">+ Subir documento (Word, PDF o texto)</button>
+    <p class="mini" id="srcmsg"></p>
+    <button class="cta" id="srcsave" type="button">Guardar</button>
+    <button class="secondary" id="srcclose" type="button">Cerrar</button>
+    <p class="mini">Se guardan en este navegador. Si entras desde otro celular o computadora, tendrás que volver a subirlos. No subas contraseñas ni datos de tus clientas.</p>
+  </div></div>
+</div>
+<div class="splash" id="updp" role="dialog" aria-modal="true" hidden>
+  <div class="splash-card"><div class="splash-body pnl" style="padding-top:20px">
+    <h2 style="margin:0 0 6px;font-family:var(--font-display);font-size:22px">Actualizar mi bot</h2>
+    <p>De vez en cuando mejoramos el bot (por ejemplo, ahora puedes guardar tus fuentes). Si <b>tú misma lo instalaste</b> en tu cuenta de Claude, tu copia no se actualiza sola. Se actualiza así, en 3 pasos:</p>
+    <p><b>1.</b> Toca <b>Copiar prompt</b>.<br><b>2.</b> Abre un chat nuevo en <b>claude.ai</b> y pégalo.<br><b>3.</b> Espera a que Claude te dé el enlace. Es el mismo bot, ya con lo nuevo.</p>
+    <textarea id="updtxt" rows="7" readonly></textarea>
+    <button class="cta" id="updcopy" type="button" style="margin-top:10px">Copiar prompt</button>
+    <button class="secondary" id="updclose" type="button">Cerrar</button>
+    <p class="mini">Si tu bot te llegó por <b>invitación</b> de la mentoría, no necesitas hacer nada: se actualiza solo al recargar la página. Tus chats guardados se conservan normalmente; si algo no aparece, vuelve a subir tus fuentes.</p>
+  </div></div>
+</div>
 <div class="app">
   <header>
     <div class="avatar" aria-hidden="true"><span>HH</span><img src="data:image/jpeg;base64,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" alt="" onerror="this.remove()"></div>
@@ -184,6 +223,7 @@ textarea::placeholder{color:var(--muted)}
     <button class="ghost icon-btn" id="hist" type="button" aria-label="Mis chats guardados" title="Mis chats guardados"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
     <button class="ghost" id="reset" type="button">Nuevo chat</button>
   </header>
+  <div class="toolrow"><button class="tpill" id="srcbtn" type="button">📚 Mis fuentes</button><button class="tpill" id="updbtn" type="button">🔄 Actualizar</button></div>
 
   <main class="scroll" id="scroll">
 <style>.howto{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:14px 16px;border:2px solid var(--hero2);border-radius:18px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.08)}.howto .pl{flex:none;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;padding-left:4px}.howto b{display:block;font-size:18px;line-height:1.2;color:var(--deep)}.howto span.s{display:block;font-size:14px;margin-top:3px;font-weight:600;color:var(--muted)}</style>
@@ -388,7 +428,8 @@ textarea::placeholder{color:var(--muted)}
       + w
       + '\n=== FUENTE 1: BASE DE CONOCIMIENTO DE TAKE OFF BRANDING ===\n' + CFG.kb1
       + '\n\n=== FUENTE 2: EJERCICIOS, HERRAMIENTAS Y EVALUACIÓN ===\n' + CFG.kb3
-      + '\n\n=== FIN DE LAS FUENTES ===\n';
+      + srcBlock()
++ '\n\n=== FIN DE LAS FUENTES ===\n';
   }
   function buildInput(){
     var msgs = state.messages.map(function(m){ return {role:m.role, content:m.content}; });
@@ -474,6 +515,67 @@ textarea::placeholder{color:var(--muted)}
     save(); state.messages=[]; state.cur=''; save(); log.textContent=''; syncHero(); $('splash').hidden=false; $('go').focus();
   });
   $('hist').addEventListener('click', openHist);
+  /* ---------- Mis fuentes y Actualizar ---------- */
+  var SRC=STORE+'-src', src={about:'',docs:[]}, SMAXC=30000, SMAXT=80000;
+  var UPD_PROMPT='Hola Claude. Ya tengo instalado en mi cuenta el asistente de IA de mi mentoría Take Off Branding de Héctor Hugo (el artefacto se llama «Héctor Hugo BOT»). Quiero ACTUALIZARLO a la versión nueva, sin perder mi enlace. Hazlo tú por mí, sin tecnicismos.\n\n1. Descarga la versión nueva del bot (HTML): https://raw.githubusercontent.com/ossesjessica877-dev/hector-hugo-bot/main/take-off/index.html\n2. Busca mi artefacto actual de ese bot, léelo y anota los identificadores de los dos videos que ya tiene (el de «¿Cómo usar el Héctor Hugo Bot?» y el del micrófono).\n3. En la versión nueva hay dos marcadores: reemplaza VIDEO_COMO_USAR_AQUI y VIDEO_VOZ_AQUI por esos mismos identificadores.\n4. Publícalo como una versión nueva de ese mismo artefacto (no crees uno distinto), con las capacidades: sample (con imágenes), assets, dictation y downloads.\n5. Dame el enlace y dime en una frase qué hay de nuevo.\n\nReglas: no lo compartas con nadie, no cambies nada del contenido y no me pidas nada técnico. Si no encuentras mi bot anterior o algo no se puede hacer en mi plan, dímelo claro y dime qué activar.';
+  (function(){ try{ var s=JSON.parse(localStorage.getItem(SRC)||'null'); if(s){ src.about=s.about||''; src.docs=Array.isArray(s.docs)?s.docs:[]; } }catch(e){} })();
+  function saveSrc(){ try{ localStorage.setItem(SRC, JSON.stringify(src)); return true; }catch(e){ return false; } }
+  function srcBlock(){
+    if(!src.about && !src.docs.length){
+      return '\n\n=== PERFIL DE LA ALUMNA ===\nTodavía no tiene perfil ni documentos guardados. REGLA: si en esta conversación ella aún no te ha contado quién es, a qué se dedica y a quién ayuda, antes de dar tu respuesta haz 2 o 3 preguntas cortas para conocerla (quién es, qué ofrece o quiere ofrecer, a quién ayuda) y espera su respuesta; no inventes datos suyos. Si ya pegó el material que quiere revisar, revísalo primero y haz esas preguntas al final. Cuando la conozcas, dile UNA sola vez, en una frase, que puede guardar esos datos y sus documentos en el botón «Mis fuentes» para no repetirlos en cada chat.\n';
+    }
+    return '\n\n=== PERFIL Y DOCUMENTOS PERMANENTES DE LA ALUMNA (úsalos siempre como contexto; no le vuelvas a preguntar lo que ya está aquí) ===\n'
+      + (src.about?('SOBRE ELLA: '+src.about+'\n'):'')
+      + src.docs.map(function(d){ return '\n--- Documento: '+d.name+' ---\n'+d.text; }).join('\n');
+  }
+  function srcTotal(){ return src.docs.reduce(function(n,d){ return n+d.text.length; },0); }
+  function srcRender(){
+    var box=$('srclist'); box.textContent='';
+    if(!src.docs.length){ var p=document.createElement('p'); p.className='mini'; p.textContent='Aún no has subido documentos.'; box.appendChild(p); }
+    src.docs.forEach(function(d,i){
+      var r=document.createElement('div'); r.className='srcdoc';
+      var b=document.createElement('b'); b.textContent='📄 '+d.name; r.appendChild(b);
+      var sm=document.createElement('small'); sm.textContent=Math.max(1,Math.round(d.text.length/1000))+'k'; r.appendChild(sm);
+      var x=document.createElement('button'); x.type='button'; x.textContent='Quitar';
+      x.addEventListener('click',function(){ src.docs.splice(i,1); srcRender(); $('srcmsg').textContent='Quitado. Toca Guardar para confirmar.'; });
+      r.appendChild(x); box.appendChild(r);
+    });
+  }
+  $('srcbtn').addEventListener('click',function(){ $('srcabout').value=src.about; $('srcmsg').textContent=''; srcRender(); $('srcp').hidden=false; });
+  $('srcclose').addEventListener('click',function(){ $('srcp').hidden=true; });
+  $('srcadd').addEventListener('click',function(){ $('srcfile').click(); });
+  $('srcfile').addEventListener('change',async function(){
+    var fs=Array.prototype.slice.call(this.files||[]); this.value=''; if(!fs.length) return;
+    var ok=0,bad=0,cut=0,full=0;
+    $('srcmsg').textContent='Leyendo…';
+    for(var i=0;i<fs.length;i++){
+      try{
+        var t=(await readFile(fs[i])).trim(); if(!t) throw new Error('vacio');
+        var room=SMAXT-srcTotal(); if(room<500){ full++; continue; }
+        var lim=Math.min(SMAXC,room); if(t.length>lim){ t=t.slice(0,lim); cut++; }
+        src.docs.push({name:fs[i].name,text:t}); ok++;
+      }catch(e){ bad++; }
+    }
+    srcRender();
+    var m=[]; if(ok) m.push(ok+(ok===1?' documento listo':' documentos listos')+'. Toca Guardar.');
+    if(cut) m.push('Guardé solo el inicio de '+(cut===1?'uno':cut)+' porque es muy largo.');
+    if(full) m.push('Ya no cabe más: quita alguno para subir otro.');
+    if(bad) m.push(bad+' no se pudo leer (usa Word, PDF con texto o pega el texto en «Sobre mí»).');
+    $('srcmsg').textContent=m.join(' ');
+  });
+  $('srcsave').addEventListener('click',function(){
+    src.about=$('srcabout').value.trim().slice(0,3000);
+    if(saveSrc()){ $('srcp').hidden=true; note('Listo: guardé tus fuentes. El bot las tendrá presentes en todos tus chats nuevos.'); }
+    else $('srcmsg').textContent='No pude guardar en este navegador (puede estar en modo privado). Prueba con documentos más cortos o en otra ventana.';
+  });
+  $('updbtn').addEventListener('click',function(){ $('updtxt').value=UPD_PROMPT; $('updp').hidden=false; });
+  $('updclose').addEventListener('click',function(){ $('updp').hidden=true; });
+  $('updcopy').addEventListener('click',async function(){
+    var b=this;
+    try{ await navigator.clipboard.writeText(UPD_PROMPT); b.textContent='¡Copiado! Pégalo en un chat nuevo de claude.ai'; }
+    catch(e){ $('updtxt').focus(); $('updtxt').select(); b.textContent='Selecciona el texto y cópialo (Ctrl+C / mantén presionado)'; }
+  });
+
   $('hclose').addEventListener('click', function(){ $('histp').hidden=true; });
 
   /* ---------- imágenes ---------- */
