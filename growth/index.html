@@ -591,17 +591,38 @@ textarea::placeholder{color:var(--muted)}
       $('newt').textContent='¡Tu bot se actualizó! 🎉';
       var p=document.createElement('p'); p.textContent='Versión del '+APP_DATE+'. Esto es lo nuevo:'; b.appendChild(p);
       NEWS.forEach(function(t){ var q=document.createElement('p'); q.innerHTML=t; b.appendChild(q); });
-      $('newupd').hidden=true;
+      $('newok').textContent='Entendido'; $('newupd').hidden=true;
     } else {
-      $('newt').textContent='¿Tu bot está al día? 🔄';
-      var p2=document.createElement('p'); p2.innerHTML='Tu bot es de la versión del <b>'+APP_DATE+'</b>. Si en la comunidad o por correo te avisamos de una actualización, <b>actualízalo</b>: si no, te quedas sin las mejoras nuevas.'; b.appendChild(p2);
+      var L=arguments[1]||{};
+      $('newt').textContent='¡Hay una actualización del bot! 🔄';
+      var p2=document.createElement('p'); p2.innerHTML='El bot fue actualizado'+(L.d?' (versión del <b>'+L.d+'</b>)':'')+'. <b>Actualízalo</b> para tener lo último del bot.'; b.appendChild(p2);
+      if(L.msg&&L.msg.length){ var p4=document.createElement('p'); p4.textContent='Lo nuevo:'; b.appendChild(p4); L.msg.forEach(function(t){ var q=document.createElement('p'); q.textContent='• '+t; b.appendChild(q); }); }
       var p3=document.createElement('p'); p3.className='mini'; p3.textContent='Si tu bot te llegó por invitación de la mentoría, no necesitas hacer nada: se actualiza solo.'; b.appendChild(p3);
-      $('newupd').hidden=false;
+      $('newok').textContent='Ahora no'; $('newupd').textContent='Actualizar ahora'; $('newupd').hidden=false;
     }
     $('newp').hidden=false;
   }
   $('newok').addEventListener('click',function(){ $('newp').hidden=true; });
   $('newupd').addEventListener('click',function(){ $('newp').hidden=true; $('updbtn').click(); });
+
+  var PROG=STORE.indexOf('tob')>-1?'tob':'gb';
+  function checkLatest(){
+    try{
+      var sc=document.createElement('script');
+      sc.src='https://cdn.jsdelivr.net/npm/@hhbot-equipo17/version@latest/v.js?t='+Math.floor(Date.now()/600000);
+      sc.onload=function(){
+        try{
+          var L=window.__HHV&&window.__HHV[PROG];
+          if(!L||!L.v||!(String(L.v)>APP_VER)) return;
+          verSt.shown=verSt.shown||{}; var last=verSt.shown[L.v]||0;
+          if(Date.now()-last<12*3600000) return;
+          verSt.shown[L.v]=Date.now(); saveVer(); showNew('upd',L);
+        }catch(e){}
+      };
+      sc.onerror=function(){};
+      document.head.appendChild(sc);
+    }catch(e){}
+  }
   var verChecked=false;
   function checkVer(){
     if(verChecked) return; verChecked=true;
@@ -612,7 +633,7 @@ textarea::placeholder{color:var(--muted)}
       return;
     }
     if(verSt.v!==APP_VER){ verSt.v=APP_VER; verSt.rem=now; saveVer(); showNew('news'); return; }
-    if(now-(verSt.rem||0)>REM_DAYS*86400000){ verSt.rem=now; saveVer(); showNew('rem'); }
+    checkLatest();
   }
 
   $('updcopy').addEventListener('click',async function(){
