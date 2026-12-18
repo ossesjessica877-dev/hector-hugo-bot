@@ -597,7 +597,6 @@ textarea::placeholder{color:var(--muted)}
       $('newt').textContent='¡Hay una actualización del bot! 🔄';
       var p2=document.createElement('p'); p2.innerHTML='El bot fue actualizado'+(L.d?' (versión del <b>'+L.d+'</b>)':'')+'. <b>Actualízalo</b> para tener lo último del bot.'; b.appendChild(p2);
       if(L.msg&&L.msg.length){ var p4=document.createElement('p'); p4.textContent='Lo nuevo:'; b.appendChild(p4); L.msg.forEach(function(t){ var q=document.createElement('p'); q.textContent='• '+t; b.appendChild(q); }); }
-      var p3=document.createElement('p'); p3.className='mini'; p3.textContent='Si tu bot te llegó por invitación de la mentoría, no necesitas hacer nada: se actualiza solo.'; b.appendChild(p3);
       $('newok').textContent='Ahora no'; $('newupd').textContent='Actualizar ahora'; $('newupd').hidden=false;
     }
     $('newp').hidden=false;
